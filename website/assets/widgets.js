@@ -106,17 +106,19 @@
   const el = (n, a, parent = svg) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); parent.appendChild(e); return e; };
   const D = [
     { name: "Ours", v: 0.0060, sd: 0.0031, ta: 75.6, col: "#111111", note: "one fixed-size network" },
-    { name: "CIDM", v: 0.0232, sd: 0.0014, ta: 75.9, col: "#56b4e9", note: "stores an adapter per concept" },
-    { name: "Fine-tuning", v: 0.1386, sd: 0.0042, ta: 75.5, col: "#0072b2", note: "sequential, same budget as ours" },
+    { name: "CIDM", v: 0.0232, sd: 0.0014, ta: 75.9, col: "#56b4e9", note: "stores a LoRA per concept" },
+    { name: "LwF", v: 0.0740, sd: 0.0123, ta: 75.2, col: "#009e73", note: "one shared LoRA with distillation" },
+    { name: "SD-LoRA", v: 0.1100, sd: 0.0169, ta: 75.5, col: "#882255", note: "stores a pair of factors per concept" },
+    { name: "Fine-tuning", v: 0.1360, sd: 0.0060, ta: 75.5, col: "#0072b2", note: "sequential, same budget as ours" },
   ];
   const L = 112, R = 540, top = 22, row = 46, bar = 18, max = 0.15;
   const x = (v) => L + (v / max) * (R - L);
   // recessive grid and axis
   for (const g of [0, 0.05, 0.1, 0.15]) {
-    el("line", { x1: x(g), x2: x(g), y1: top - 6, y2: top + row * 3 - 10, class: g ? "fc-grid" : "fc-axis" });
-    el("text", { x: x(g), y: top + row * 3 + 6, class: "fc-tick", "text-anchor": "middle" }).textContent = g ? g.toFixed(2) : "0";
+    el("line", { x1: x(g), x2: x(g), y1: top - 6, y2: top + row * D.length - 10, class: g ? "fc-grid" : "fc-axis" });
+    el("text", { x: x(g), y: top + row * D.length + 6, class: "fc-tick", "text-anchor": "middle" }).textContent = g ? g.toFixed(2) : "0";
   }
-  el("text", { x: R, y: top + row * 3 + 24, class: "fc-axlabel", "text-anchor": "end" }).textContent = "forgetting (DINO) · lower is better";
+  el("text", { x: R, y: top + row * D.length + 24, class: "fc-axlabel", "text-anchor": "end" }).textContent = "forgetting (DINO) · lower is better";
   D.forEach((d, i) => {
     const y = top + i * row + (row - bar) / 2 - 8, w = Math.max(3, x(d.v) - L);
     const g = el("g", { class: "fc-row", tabindex: 0 });

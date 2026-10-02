@@ -7,8 +7,8 @@ paper-affiliations: "<sup>1</sup>&nbsp;Wrocław&nbsp;University&nbsp;of&nbsp;Sci
 
 paper-venue: "Preprint"
 
-# link-paper: "https://arxiv.org/pdf/XXXX.XXXXX"
-# link-arxiv: "https://arxiv.org/abs/XXXX.XXXXX"
+link-paper: "https://arxiv.org/pdf/2610.01331"
+link-arxiv: "https://arxiv.org/abs/2610.01331"
 link-code: "https://github.com/genwro-ai/clasp"
 
 pagetitle: "CLASP"
@@ -37,11 +37,11 @@ include-in-header:
 
 ::: {.abstract}
 Personalizing a text-to-image diffusion model with a sequence of new concepts usually means either
-forgetting the earlier ones or storing a separate adapter for each, so the model grows with every
+forgetting the earlier ones or storing a separate LoRA for each, so the model grows with every
 concept. CLASP replaces the store with a single hypernetwork of fixed size: from a compact task
-embedding it generates each concept's low-rank adapter for a frozen diffusion model, and from the
+embedding it generates each concept's LoRA for a frozen diffusion model, and from the
 same embedding and a bounding box it generates tokens that place the concept where the user asks.
-An output-space regularizer keeps the adapters of earlier concepts in place as new ones are learned.
+An output-space regularizer keeps the LoRAs of earlier concepts in place as new ones are learned.
 On the CIFC benchmark, CLASP forgets about four times less than CIDM and twenty-three times less
 than sequential fine-tuning, and it keeps learning to a hundred concepts at the same size and
 generation cost.
@@ -54,7 +54,7 @@ generation cost.
 
 Drag the slider to move through the ten-concept sequence. Next to its reference photos, each column shows the same concept, generated
 after the given task from the same prompt and the same initial noise, by our fixed-size network, by
-CIDM, which stores an adapter for every concept, and by sequential fine-tuning on the same budget.
+CIDM, which stores a LoRA for every concept, and by sequential fine-tuning on the same budget.
 
 ```{=html}
 <div class="widget" id="forget-widget">
@@ -82,14 +82,14 @@ CIDM, which stores an adapter for every concept, and by sequential fine-tuning o
 ## Forgetting, measured
 
 Forgetting is the drop in DINO similarity from each concept's best score to its score at the end
-of the ten-concept sequence. All three methods are read at nearly the same text alignment, on
+of the ten-concept sequence. All methods are read at nearly the same text alignment (75.2 to 75.9), on
 SD-1.5, as the mean and standard deviation over three training seeds.
 
 ```{=html}
 <div class="widget chart-card" id="forget-chart">
-  <svg id="fc-svg" viewBox="0 0 640 196" role="img" aria-labelledby="fc-title fc-desc">
+  <svg id="fc-svg" viewBox="0 0 640 288" role="img" aria-labelledby="fc-title fc-desc">
     <title id="fc-title">Forgetting over the ten-concept sequence</title>
-    <desc id="fc-desc">Ours 0.0060, CIDM 0.0232, sequential fine-tuning 0.1386 DINO. Lower is better.</desc>
+    <desc id="fc-desc">Ours 0.0060, CIDM 0.0232, LwF 0.0740, SD-LoRA 0.1100, sequential fine-tuning 0.1360 DINO. Lower is better.</desc>
   </svg>
   <div class="fc-tip" id="fc-tip" role="tooltip"></div>
   <table class="fc-table sr-only">
@@ -97,14 +97,16 @@ SD-1.5, as the mean and standard deviation over three training seeds.
     <tr><th>Method</th><th>Forgetting</th><th>Text alignment</th></tr>
     <tr><td>Ours</td><td>0.0060 ± 0.0031</td><td>75.6</td></tr>
     <tr><td>CIDM</td><td>0.0232 ± 0.0014</td><td>75.9</td></tr>
-    <tr><td>Fine-tuning</td><td>0.1386 ± 0.0042</td><td>75.5</td></tr>
+    <tr><td>LwF</td><td>0.0740 ± 0.0123</td><td>75.2</td></tr>
+    <tr><td>SD-LoRA</td><td>0.1100 ± 0.0169</td><td>75.5</td></tr>
+    <tr><td>Fine-tuning</td><td>0.1360 ± 0.0060</td><td>75.5</td></tr>
   </table>
 </div>
 ```
 
 ## Fixed size, fixed cost
 
-A per-concept method grows with every concept it learns: CIDM stores an adapter and its token
+A per-concept method grows with every concept it learns: CIDM stores a LoRA and its token
 embeddings for each one, and runs all of them at every denoising step. Our network keeps its
 size, a new concept adds only its task embedding, and generation costs the same at any length.
 
@@ -160,7 +162,18 @@ of Figure 7 in the paper.
 ## Citation
 
 ```{=html}
-<p class="cite-soon">The BibTeX entry will appear here once the paper is on arXiv.</p>
+<button class="ghost copy-bib" id="copy-bib">Copy BibTeX</button>
+```
+
+```bibtex
+@article{gromski2026clasp,
+  title   = {{CLASP}: Continual Low-rank Adapters for Spatially Placed
+             Concepts from One Hypernetwork},
+  author  = {Gromski, Wojciech and Krukowski, Patryk and Miksa, Jan and
+             Zieba, Maciej and Spurek, Przemys{\l}aw},
+  journal = {arXiv preprint arXiv:2610.01331},
+  year    = {2026}
+}
 ```
 
 ```{=html}
